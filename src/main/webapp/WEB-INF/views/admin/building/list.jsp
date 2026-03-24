@@ -163,13 +163,15 @@
                                         <div class="form-group">
                                             <div class="col-xs-12" style="margin-top: 15px;">
                                                 <div class="col-xs-6">
-                                                    <button class="btn btn-danger" id="btnSearchBuilding"><i
+                                                    <button class="btn btn-danger" type="button" id="btnSearchBuilding"><i
                                                             class="fa fa-search"></i>Tìm
                                                         kiếm
                                                     </button>
                                                 </div>
                                             </div>
                                         </div>
+                                        <form:hidden path="page"/>
+                                        <form:hidden path="limit"/>
                                     </div>
                                 </form:form>
                             </div>
@@ -256,6 +258,11 @@
                     </table>
                 </div><!-- /.span -->
             </div>
+            <div style="justify-content: center; display: flex; margin-top: 10px;">
+                <button onclick="changePage(1)">1</button>
+                <button onclick="changePage(2)">2</button>
+                <button onclick="changePage(3)">3</button>
+            </div>
         </div><!-- /.page-content -->
     </div>
 </div><!-- /.main-content -->
@@ -339,9 +346,9 @@
         }).get();
         data['staffs'] = staffs;
         if(data['staffs'] != ''){
-            assignment(data['staffs']);
+            assignment(data);
         }
-        console.log("OK");
+        console.log(data);
     });
 
     function assignment(data){
@@ -353,6 +360,8 @@
             contentType: "application/json",
             success: function (response) {
                 console.info("Success!");
+                $('#assignmentBuildingModal').modal('hide');
+                alert("Giao tòa nhà thành công!");
             },
             error: function (response) {
                 console.info("Failed!");
@@ -365,12 +374,15 @@
 
     $('#btnSearchBuilding').click(function (e) {
         e.preventDefault();
+        $('input[name="page"]').val(1);
         $('#listForm').submit();
     });
 
     function deleteBuilding(id) {
-        var buildingId = [id]
-        deleteBuildings(buildingId)
+        if (confirm("Bạn có chắc muốn xóa tòa nhà này không?")) {
+            var buildingId = [id];
+            deleteBuildings(buildingId);
+        }
     }
 
     $('#btnDeleteBuilding').click(function (e) {
@@ -378,24 +390,44 @@
         var buildingIds = $('#tableList').find('tbody input[type="checkbox"]:checked').map(function () {
             return $(this).val();
         }).get();
-        deleteBuildings(buildingIds);
+        if (buildingIds.length === 0) {
+            alert("Bạn chưa chọn tòa nhà nào!");
+            return;
+        }
+
+        if (confirm("Bạn có chắc muốn xóa các tòa nhà đã chọn không?")) {
+            deleteBuildings(buildingIds);
+        }
     });
 
     function deleteBuildings(data) {
         $.ajax({
             type: "DELETE",
-            url: "${buildingAPI}/" + data,
+            url: "${buildingAPI}",
             data: JSON.stringify(data),
-            dataType: "JSON",
+            // dataType: "JSON",
             contentType: "application/json",
             success: function (respond) {
                 console.log("Success!");
+                data.forEach(function (id) {
+                    $('input[value="' + id + '"]').closest('tr').remove();
+                });
             },
             error: function (respond) {
                 console.log("Failed!");
                 console.log(respond);
             }
         });
+    }
+
+    function changePage(page) {
+        $('input[name="page"]').val(page);
+
+        if (!$('input[name="limit"]').val()) {
+            $('input[name="limit"]').val(5);
+        }
+
+        $('#listForm').submit();
     }
 
 
