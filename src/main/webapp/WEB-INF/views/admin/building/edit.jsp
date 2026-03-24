@@ -260,7 +260,7 @@
                     dataType: "json",
                     contentType: "application/json",
                     success: function (response) {
-                        $("#h11").html("Success");
+                        window.location.href = "/admin/building-list";
                     },
                     error: function (response) {
                         console.log("Error: ", response);
